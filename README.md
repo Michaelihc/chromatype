@@ -1,5 +1,7 @@
 # Chromatype
 
+[简体中文](README.zh-CN.md)
+
 Chromatype turns images into colored character art directly in the browser. Every sampled pixel chooses a character by brightness and keeps the color of the source image.
 
 ## Features
@@ -10,6 +12,7 @@ Chromatype turns images into colored character art directly in the browser. Ever
 - Custom dark-to-light character ramps
 - Source and live character-art previews
 - Light and dark themes
+- English and Simplified Chinese interface
 - Fully client-side; images never leave the browser
 
 ## Export formats

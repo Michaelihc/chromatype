@@ -8,33 +8,34 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="styles.css?v=3" />
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="Chromatype home">
+        <a class="brand" href="#" aria-label="Chromatype home" data-i18n-aria-label="brandHome">
           <span class="brand-mark" aria-hidden="true"><span>C</span></span>
           <span>CHROMATYPE</span>
         </a>
-        <p class="topbar-note">Image → colored character study</p>
+        <p class="topbar-note" data-i18n="topbarNote">Image → colored character study</p>
         <div class="topbar-actions">
-          <button class="icon-button" id="themeButton" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+          <button class="language-button" id="languageButton" type="button" aria-label="Switch to Simplified Chinese">中文</button>
+          <button class="icon-button" id="themeButton" type="button" aria-label="Toggle color theme" title="Toggle color theme" data-i18n-aria-label="themeLabel" data-i18n-title="themeLabel">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42M7.06 16.94l-1.42 1.42"/><circle cx="12" cy="12" r="4"/></svg>
           </button>
           <button class="button button-dark" id="exportButton" type="button">
-            Export
+            <span data-i18n="export">Export</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
           </button>
         </div>
       </header>
 
       <main class="workspace">
-        <aside class="controls" aria-label="Conversion controls">
+        <aside class="controls" aria-label="Conversion controls" data-i18n-aria-label="conversionControls">
           <div class="controls-intro">
-            <p class="eyebrow">01 / SOURCE</p>
-            <h1>Turn pixels<br />into type.</h1>
-            <p class="intro-copy">Drop in an image. Each sample becomes a character, colored from the original pixel.</p>
+            <p class="eyebrow" data-i18n="sourceSection">01 / SOURCE</p>
+            <h1 data-i18n-html="heroTitle">Turn pixels<br />into type.</h1>
+            <p class="intro-copy" data-i18n="introCopy">Drop in an image. Each sample becomes a character, colored from the original pixel.</p>
           </div>
 
           <label class="drop-zone" id="dropZone" for="fileInput">
@@ -42,78 +43,78 @@
             <span class="drop-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5h14v-5"/></svg>
             </span>
-            <span class="drop-title">Drop an image here</span>
-            <span class="drop-caption">or click to browse · JPG, PNG, WEBP</span>
+            <span class="drop-title" data-i18n="dropTitle">Drop an image here</span>
+            <span class="drop-caption" data-i18n="dropCaption">or click to browse · JPG, PNG, WEBP</span>
           </label>
 
           <section class="control-section" aria-labelledby="densityTitle">
             <div class="section-heading">
-              <p class="eyebrow" id="densityTitle">02 / DENSITY</p>
+              <p class="eyebrow" id="densityTitle" data-i18n="densitySection">02 / DENSITY</p>
               <output id="columnsValue" for="columnsRange">92 columns</output>
             </div>
             <input class="range" id="columnsRange" type="range" min="28" max="180" value="92" step="1" />
-            <div class="range-labels"><span>COARSE</span><span>FINE</span></div>
+            <div class="range-labels"><span data-i18n="coarse">COARSE</span><span data-i18n="fine">FINE</span></div>
           </section>
 
           <section class="control-section" aria-labelledby="charactersTitle">
-            <p class="eyebrow" id="charactersTitle">03 / CHARACTERS</p>
-            <div class="segmented" id="characterPresets" role="group" aria-label="Character set">
-              <button class="segment active" type="button" data-chars="@%#*+=-:. " aria-pressed="true">Classic</button>
-              <button class="segment" type="button" data-chars="█▓▒░ " aria-pressed="false">Blocks</button>
-              <button class="segment" type="button" data-chars="01 " aria-pressed="false">Binary</button>
-              <button class="segment" type="button" data-chars="■▣□▫· " aria-pressed="false">Tofu</button>
+            <p class="eyebrow" id="charactersTitle" data-i18n="charactersSection">03 / CHARACTERS</p>
+            <div class="segmented" id="characterPresets" role="group" aria-label="Character set" data-i18n-aria-label="characterSet">
+              <button class="segment active" type="button" data-chars="@%#*+=-:. " aria-pressed="true" data-i18n="classic">Classic</button>
+              <button class="segment" type="button" data-chars="█▓▒░ " aria-pressed="false" data-i18n="blocks">Blocks</button>
+              <button class="segment" type="button" data-chars="01 " aria-pressed="false" data-i18n="binary">Binary</button>
+              <button class="segment" type="button" data-chars="■▣□▫· " aria-pressed="false" data-i18n="tofu">Tofu</button>
             </div>
-            <label class="field-label" for="customChars">Custom ramp <span>dark → light</span></label>
+            <label class="field-label" for="customChars"><span data-i18n="customRamp">Custom ramp</span> <span data-i18n="darkToLight">dark → light</span></label>
             <input class="text-input" id="customChars" type="text" value="@%#*+=-:. " maxlength="32" spellcheck="false" />
-            <div class="brightness-key" aria-label="Character brightness ramp">
-              <span>DARK</span>
+            <div class="brightness-key" aria-label="Character brightness ramp" data-i18n-aria-label="brightnessRampLabel">
+              <span data-i18n="dark">DARK</span>
               <code id="brightnessRamp">@ % # * + = - : . ·</code>
-              <span>LIGHT</span>
+              <span data-i18n="light">LIGHT</span>
             </div>
           </section>
 
           <section class="control-section" aria-labelledby="tuningTitle">
-            <p class="eyebrow" id="tuningTitle">04 / TUNING</p>
-            <label class="slider-label" for="contrastRange"><span>Contrast</span><output id="contrastValue">100%</output></label>
+            <p class="eyebrow" id="tuningTitle" data-i18n="tuningSection">04 / TUNING</p>
+            <label class="slider-label" for="contrastRange"><span data-i18n="contrast">Contrast</span><output id="contrastValue">100%</output></label>
             <input class="range compact" id="contrastRange" type="range" min="50" max="180" value="100" />
-            <label class="slider-label" for="saturationRange"><span>Saturation</span><output id="saturationValue">100%</output></label>
+            <label class="slider-label" for="saturationRange"><span data-i18n="saturation">Saturation</span><output id="saturationValue">100%</output></label>
             <input class="range compact" id="saturationRange" type="range" min="0" max="180" value="100" />
             <label class="check-row" for="invertCheck">
-              <span>Invert character weight</span>
+              <span data-i18n="invertWeight">Invert character weight</span>
               <input id="invertCheck" type="checkbox" />
               <span class="switch" aria-hidden="true"></span>
             </label>
           </section>
         </aside>
 
-        <section class="preview-panel" aria-label="Character art preview">
+        <section class="preview-panel" aria-label="Character art preview" data-i18n-aria-label="artPreview">
           <div class="preview-toolbar">
             <div class="preview-title-wrap">
               <span class="live-dot" aria-hidden="true"></span>
-              <span class="preview-title">LIVE OUTPUT</span>
+              <span class="preview-title" data-i18n="liveOutput">LIVE OUTPUT</span>
               <span class="preview-meta" id="previewMeta">92 × 48 · COLOR</span>
             </div>
-            <div class="view-switch" role="group" aria-label="Preview mode">
-              <button class="view-button active" type="button" data-view="text" aria-pressed="true">TEXT</button>
-              <button class="view-button" type="button" data-view="source" aria-pressed="false">SOURCE</button>
+            <div class="view-switch" role="group" aria-label="Preview mode" data-i18n-aria-label="previewMode">
+              <button class="view-button active" type="button" data-view="text" aria-pressed="true" data-i18n="textView">TEXT</button>
+              <button class="view-button" type="button" data-view="source" aria-pressed="false" data-i18n="sourceView">SOURCE</button>
             </div>
           </div>
 
           <div class="canvas-stage" id="canvasStage">
-            <canvas id="asciiCanvas" aria-label="Colored character rendering of the selected image"></canvas>
-            <canvas id="sourceCanvas" class="hidden" aria-label="Source image preview"></canvas>
-            <div class="drop-overlay" id="dropOverlay">RELEASE TO RENDER</div>
+            <canvas id="asciiCanvas" aria-label="Colored character rendering of the selected image" data-i18n-aria-label="asciiCanvasLabel"></canvas>
+            <canvas id="sourceCanvas" class="hidden" aria-label="Source image preview" data-i18n-aria-label="sourceCanvasLabel"></canvas>
+            <div class="drop-overlay" id="dropOverlay" data-i18n="releaseToRender">RELEASE TO RENDER</div>
           </div>
 
           <div class="preview-footer">
             <div class="image-info">
               <span class="thumb"><canvas id="thumbCanvas"></canvas></span>
-              <span><strong id="fileName">COLOR STUDY</strong><small id="fileDetails">GENERATED SAMPLE · READY</small></span>
+              <span><strong id="fileName" data-sample-label>COLOR STUDY</strong><small id="fileDetails" data-sample-details>GENERATED SAMPLE · READY</small></span>
             </div>
             <div class="footer-actions">
               <button class="text-button" id="copyButton" type="button">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="1"/><path d="M16 8V5H5v11h3"/></svg>
-                Copy text
+                <span data-i18n="copyText">Copy text</span>
               </button>
               <button class="text-button" id="downloadTextButton" type="button">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
@@ -129,49 +130,49 @@
       <form method="dialog" class="dialog-shell">
         <div class="dialog-header">
           <div>
-            <p class="eyebrow">EXPORT STUDY</p>
-            <h2 id="exportTitle">Choose a target.</h2>
+            <p class="eyebrow" data-i18n="exportStudy">EXPORT STUDY</p>
+            <h2 id="exportTitle" data-i18n="chooseTarget">Choose a target.</h2>
           </div>
-          <button class="dialog-close" value="cancel" aria-label="Close export dialog" type="submit">×</button>
+          <button class="dialog-close" value="cancel" aria-label="Close export dialog" type="submit" data-i18n-aria-label="closeExport">×</button>
         </div>
 
         <div class="export-fields">
           <label class="export-field" for="exportFormat">
-            <span>Format</span>
+            <span data-i18n="format">Format</span>
             <select id="exportFormat">
-              <option value="png">PNG image</option>
-              <option value="text">Plain text</option>
-              <option value="tmp">Unity TextMeshPro markup</option>
-              <option value="labapi">SCP:SL LabAPI hint C#</option>
-              <option value="exiled">SCP:SL EXILED hint C#</option>
+              <option value="png" data-i18n="pngImage">PNG image</option>
+              <option value="text" data-i18n="plainText">Plain text</option>
+              <option value="tmp" data-i18n="tmpMarkup">Unity TextMeshPro markup</option>
+              <option value="labapi" data-i18n="labapiHint">SCP:SL LabAPI hint C#</option>
+              <option value="exiled" data-i18n="exiledHint">SCP:SL EXILED hint C#</option>
             </select>
           </label>
           <label class="export-field color-field" for="paletteRange">
-            <span>Color palette <output id="paletteValue">27 colors</output></span>
+            <span><span data-i18n="colorPalette">Color palette</span> <output id="paletteValue">27 colors</output></span>
             <input class="range compact" id="paletteRange" type="range" min="2" max="5" value="3" step="1" />
           </label>
           <label class="export-field size-field" for="tmpSizeRange">
-            <span>TMP size <output id="tmpSizeValue">35%</output></span>
+            <span><span data-i18n="tmpSize">TMP size</span> <output id="tmpSizeValue">35%</output></span>
             <input class="range compact" id="tmpSizeRange" type="range" min="10" max="80" value="35" step="1" />
           </label>
           <label class="export-field duration-field" for="hintDuration">
-            <span>Hint duration</span>
-            <div class="duration-input"><input id="hintDuration" type="number" min="1" max="120" value="8" /><span>SEC</span></div>
+            <span data-i18n="hintDuration">Hint duration</span>
+            <div class="duration-input"><input id="hintDuration" type="number" min="1" max="120" value="8" /><span data-i18n="seconds">SEC</span></div>
           </label>
         </div>
 
         <p class="export-description" id="exportDescription">A lossless image of the colored character canvas.</p>
-        <label class="preview-label" for="exportPreview">OUTPUT PREVIEW <span id="exportSize">PNG · CURRENT CANVAS</span></label>
-        <textarea id="exportPreview" readonly spellcheck="false" aria-label="Export output preview"></textarea>
+        <label class="preview-label" for="exportPreview"><span data-i18n="outputPreview">OUTPUT PREVIEW</span> <span id="exportSize">PNG · CURRENT CANVAS</span></label>
+        <textarea id="exportPreview" readonly spellcheck="false" aria-label="Export output preview" data-i18n-aria-label="exportPreviewLabel"></textarea>
 
         <div class="dialog-actions">
-          <button class="button dialog-copy" id="copyExportButton" type="button">Copy output</button>
-          <button class="button button-dark" id="downloadExportButton" type="button">Download</button>
+          <button class="button dialog-copy" id="copyExportButton" type="button" data-i18n="copyOutput">Copy output</button>
+          <button class="button button-dark" id="downloadExportButton" type="button" data-i18n="download">Download</button>
         </div>
       </form>
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
-    <script src="app.js?v=2"></script>
+    <script src="app.js?v=3"></script>
   </body>
 </html>

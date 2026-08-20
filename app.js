@@ -33,6 +33,7 @@ const elements = {
   downloadExportButton: document.getElementById('downloadExportButton'),
   copyButton: document.getElementById('copyButton'),
   downloadTextButton: document.getElementById('downloadTextButton'),
+  languageButton: document.getElementById('languageButton'),
   themeButton: document.getElementById('themeButton'),
   toast: document.getElementById('toast'),
 };
@@ -45,8 +46,206 @@ const state = {
   rows: 0,
   columns: 0,
   exportPayload: null,
+  isSample: true,
+  language: localStorage.getItem('chromatype-language') || (navigator.language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en'),
   dragDepth: 0,
 };
+
+const translations = {
+  en: {
+    documentTitle: 'Chromatype — Image to colored text',
+    brandHome: 'Chromatype home',
+    topbarNote: 'Image → colored character study',
+    themeLabel: 'Toggle color theme',
+    languageLabel: 'Switch to Simplified Chinese',
+    export: 'Export',
+    conversionControls: 'Conversion controls',
+    sourceSection: '01 / SOURCE',
+    heroTitle: 'Turn pixels<br />into type.',
+    introCopy: 'Drop in an image. Each sample becomes a character, colored from the original pixel.',
+    dropTitle: 'Drop an image here',
+    dropCaption: 'or click to browse · JPG, PNG, WEBP',
+    densitySection: '02 / DENSITY',
+    columns: '{count} columns',
+    coarse: 'COARSE',
+    fine: 'FINE',
+    charactersSection: '03 / CHARACTERS',
+    characterSet: 'Character set',
+    classic: 'Classic',
+    blocks: 'Blocks',
+    binary: 'Binary',
+    tofu: 'Tofu',
+    customRamp: 'Custom ramp',
+    darkToLight: 'dark → light',
+    brightnessRampLabel: 'Character brightness ramp',
+    dark: 'DARK',
+    light: 'LIGHT',
+    tuningSection: '04 / TUNING',
+    contrast: 'Contrast',
+    saturation: 'Saturation',
+    invertWeight: 'Invert character weight',
+    artPreview: 'Character art preview',
+    liveOutput: 'LIVE OUTPUT',
+    color: 'COLOR',
+    previewMode: 'Preview mode',
+    textView: 'TEXT',
+    sourceView: 'SOURCE',
+    asciiCanvasLabel: 'Colored character rendering of the selected image',
+    sourceCanvasLabel: 'Source image preview',
+    releaseToRender: 'RELEASE TO RENDER',
+    sampleName: 'COLOR STUDY',
+    sampleDetails: 'GENERATED SAMPLE · READY',
+    ready: 'READY',
+    copyText: 'Copy text',
+    exportStudy: 'EXPORT STUDY',
+    chooseTarget: 'Choose a target.',
+    closeExport: 'Close export dialog',
+    format: 'Format',
+    pngImage: 'PNG image',
+    plainText: 'Plain text',
+    tmpMarkup: 'Unity TextMeshPro markup',
+    labapiHint: 'SCP:SL LabAPI hint C#',
+    exiledHint: 'SCP:SL EXILED hint C#',
+    colorPalette: 'Color palette',
+    colors: '{count} colors',
+    tmpSize: 'TMP size',
+    hintDuration: 'Hint duration',
+    seconds: 'SEC',
+    outputPreview: 'OUTPUT PREVIEW',
+    exportPreviewLabel: 'Export output preview',
+    copyOutput: 'Copy output',
+    download: 'Download',
+    descPng: 'A lossless image of the colored character canvas.',
+    descText: 'Plain monochrome characters with line breaks, ready for terminals and text files.',
+    descTmp: 'Color-quantized TextMeshPro rich text with fixed-width and line-height tags.',
+    descLabapi: 'A ready-to-paste C# snippet using the official LabAPI Player.SendHint method.',
+    descExiled: 'A ready-to-paste C# snippet using EXILED Player.ShowHint.',
+    coloredCanvas: 'Colored character canvas',
+    currentCanvas: 'CURRENT CANVAS',
+    rows: '{count} rows',
+    invalidImage: 'Choose a valid image file',
+    imageFailed: 'That image could not be opened',
+    textDownloaded: 'Text file downloaded',
+    copied: 'Copied to clipboard',
+    pastedImage: 'Pasted image loaded',
+    copiedLabel: '{label} copied',
+    exportedLabel: '{label} exported',
+  },
+  'zh-CN': {
+    documentTitle: 'Chromatype — 图像转彩色字符',
+    brandHome: 'Chromatype 首页',
+    topbarNote: '图像 → 彩色字符研究',
+    themeLabel: '切换明暗主题',
+    languageLabel: 'Switch to English',
+    export: '导出',
+    conversionControls: '转换控制',
+    sourceSection: '01 / 图像',
+    heroTitle: '将像素<br />化为字符。',
+    introCopy: '放入一张图像。每个采样点都会变成一个字符，并保留原像素的颜色。',
+    dropTitle: '将图像拖到这里',
+    dropCaption: '或点击选择 · JPG、PNG、WEBP',
+    densitySection: '02 / 密度',
+    columns: '{count} 列',
+    coarse: '粗略',
+    fine: '精细',
+    charactersSection: '03 / 字符',
+    characterSet: '字符集',
+    classic: '经典',
+    blocks: '方块',
+    binary: '二进制',
+    tofu: '豆腐块',
+    customRamp: '自定义字符梯度',
+    darkToLight: '暗 → 亮',
+    brightnessRampLabel: '字符亮度梯度',
+    dark: '暗',
+    light: '亮',
+    tuningSection: '04 / 调整',
+    contrast: '对比度',
+    saturation: '饱和度',
+    invertWeight: '反转字符粗细',
+    artPreview: '字符画预览',
+    liveOutput: '实时输出',
+    color: '彩色',
+    previewMode: '预览模式',
+    textView: '字符',
+    sourceView: '原图',
+    asciiCanvasLabel: '所选图像的彩色字符渲染',
+    sourceCanvasLabel: '原图预览',
+    releaseToRender: '松开即可渲染',
+    sampleName: '色彩研究',
+    sampleDetails: '内置示例 · 就绪',
+    ready: '就绪',
+    copyText: '复制文本',
+    exportStudy: '导出作品',
+    chooseTarget: '选择导出格式。',
+    closeExport: '关闭导出窗口',
+    format: '格式',
+    pngImage: 'PNG 图像',
+    plainText: '纯文本',
+    tmpMarkup: 'Unity TextMeshPro 标记',
+    labapiHint: 'SCP:SL LabAPI 提示 C#',
+    exiledHint: 'SCP:SL EXILED 提示 C#',
+    colorPalette: '调色板',
+    colors: '{count} 色',
+    tmpSize: 'TMP 字号',
+    hintDuration: '提示时长',
+    seconds: '秒',
+    outputPreview: '输出预览',
+    exportPreviewLabel: '导出内容预览',
+    copyOutput: '复制输出',
+    download: '下载',
+    descPng: '导出彩色字符画画布的无损图像。',
+    descText: '带换行的单色字符，适用于终端和文本文件。',
+    descTmp: '经过颜色量化的 TextMeshPro 富文本，包含等宽和行高标记。',
+    descLabapi: '可直接粘贴的 C# 片段，使用官方 LabAPI Player.SendHint 方法。',
+    descExiled: '可直接粘贴的 C# 片段，使用 EXILED Player.ShowHint。',
+    coloredCanvas: '彩色字符画画布',
+    currentCanvas: '当前画布',
+    rows: '{count} 行',
+    invalidImage: '请选择有效的图像文件',
+    imageFailed: '无法打开该图像',
+    textDownloaded: '文本文件已下载',
+    copied: '已复制到剪贴板',
+    pastedImage: '已载入粘贴的图像',
+    copiedLabel: '已复制 {label}',
+    exportedLabel: '已导出 {label}',
+  },
+};
+
+function t(key, variables = {}) {
+  const dictionary = translations[state.language] || translations.en;
+  const template = dictionary[key] || translations.en[key] || key;
+  return Object.entries(variables).reduce((value, [name, replacement]) => value.replaceAll(`{${name}}`, replacement), template);
+}
+
+function applyLanguage(language) {
+  state.language = language;
+  localStorage.setItem('chromatype-language', language);
+  document.documentElement.lang = language;
+  document.title = t('documentTitle');
+
+  document.querySelectorAll('[data-i18n]').forEach((element) => {
+    element.textContent = t(element.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach((element) => {
+    element.innerHTML = t(element.dataset.i18nHtml);
+  });
+  document.querySelectorAll('[data-i18n-aria-label]').forEach((element) => {
+    element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel));
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((element) => {
+    element.setAttribute('title', t(element.dataset.i18nTitle));
+  });
+
+  elements.languageButton.textContent = language === 'en' ? '中文' : 'EN';
+  elements.languageButton.setAttribute('aria-label', t('languageLabel'));
+  if (state.isSample) {
+    elements.fileName.textContent = t('sampleName');
+    elements.fileDetails.textContent = t('sampleDetails');
+  }
+  if (state.image) renderAscii();
+  if (elements.exportDialog.open) updateExportPreview();
+}
 
 const sampleCanvas = document.createElement('canvas');
 const sampleContext = sampleCanvas.getContext('2d', { willReadFrequently: true });
@@ -197,8 +396,8 @@ function renderAscii() {
   state.cells = cellRows;
   state.rows = rows;
   state.columns = columns;
-  elements.columnsValue.value = `${columns} columns`;
-  elements.previewMeta.textContent = `${columns} × ${rows} · COLOR`;
+  elements.columnsValue.value = t('columns', { count: columns });
+  elements.previewMeta.textContent = `${columns} × ${rows} · ${t('color')}`;
   elements.contrastValue.value = `${contrast}%`;
   elements.saturationValue.value = `${saturation}%`;
   elements.brightnessRamp.textContent = Array.from(chars).map((character) => character === ' ' ? '·' : character).join(' ');
@@ -206,7 +405,7 @@ function renderAscii() {
 
 function loadFile(file) {
   if (!file || !file.type.startsWith('image/')) {
-    showToast('Choose a valid image file');
+    showToast(t('invalidImage'));
     return;
   }
   const reader = new FileReader();
@@ -215,11 +414,12 @@ function loadFile(file) {
     image.onload = () => {
       state.image = image;
       state.fileName = file.name.replace(/\.[^/.]+$/, '') || 'chromatype';
+      state.isSample = false;
       elements.fileName.textContent = file.name.toUpperCase();
-      elements.fileDetails.textContent = `${image.naturalWidth} × ${image.naturalHeight} PX · READY`;
+      elements.fileDetails.textContent = `${image.naturalWidth} × ${image.naturalHeight} PX · ${t('ready')}`;
       renderAll();
     };
-    image.onerror = () => showToast('That image could not be opened');
+    image.onerror = () => showToast(t('imageFailed'));
     image.src = reader.result;
   };
   reader.readAsDataURL(file);
@@ -320,17 +520,17 @@ function buildHintCode(framework) {
 function updateExportPreview() {
   const format = elements.exportFormat.value;
   const steps = Number(elements.paletteRange.value);
-  elements.paletteValue.value = `${steps ** 3} colors`;
+  elements.paletteValue.value = t('colors', { count: steps ** 3 });
   elements.tmpSizeValue.value = `${elements.tmpSizeRange.value}%`;
   document.querySelectorAll('.color-field, .size-field').forEach((field) => field.classList.toggle('hidden', !['tmp', 'labapi', 'exiled'].includes(format)));
   document.querySelector('.duration-field').classList.toggle('hidden', !['labapi', 'exiled'].includes(format));
 
   const descriptions = {
-    png: 'A lossless image of the colored character canvas.',
-    text: 'Plain monochrome characters with line breaks, ready for terminals and text files.',
-    tmp: 'Color-quantized TextMeshPro rich text with fixed-width and line-height tags.',
-    labapi: 'A ready-to-paste C# snippet using the official LabAPI Player.SendHint method.',
-    exiled: 'A ready-to-paste C# snippet using EXILED Player.ShowHint.',
+    png: t('descPng'),
+    text: t('descText'),
+    tmp: t('descTmp'),
+    labapi: t('descLabapi'),
+    exiled: t('descExiled'),
   };
 
   const payloads = {
@@ -343,8 +543,8 @@ function updateExportPreview() {
   elements.exportDescription.textContent = descriptions[format];
   if (format === 'png') {
     state.exportPayload = { isPng: true, extension: 'png', label: 'PNG' };
-    elements.exportPreview.value = `Colored character canvas\n${elements.asciiCanvas.width} × ${elements.asciiCanvas.height} px\n${state.columns} columns × ${state.rows} rows`;
-    elements.exportSize.textContent = 'PNG · CURRENT CANVAS';
+    elements.exportPreview.value = `${t('coloredCanvas')}\n${elements.asciiCanvas.width} × ${elements.asciiCanvas.height} px\n${t('columns', { count: state.columns })} × ${t('rows', { count: state.rows })}`;
+    elements.exportSize.textContent = `PNG · ${t('currentCanvas')}`;
     elements.copyExportButton.disabled = true;
   } else {
     state.exportPayload = payloads[format];
@@ -427,7 +627,7 @@ elements.hintDuration.addEventListener('input', updateExportPreview);
 elements.copyExportButton.addEventListener('click', async () => {
   if (!state.exportPayload || state.exportPayload.isPng) return;
   await copyToClipboard(state.exportPayload.content);
-  showToast(`${state.exportPayload.label} copied`);
+  showToast(t('copiedLabel', { label: state.exportPayload.label }));
 });
 
 elements.downloadExportButton.addEventListener('click', () => {
@@ -440,17 +640,21 @@ elements.downloadExportButton.addEventListener('click', () => {
   } else {
     downloadBlob(new Blob([payload.content], { type: payload.mime }), `${state.fileName}-chromatype.${payload.extension}`);
   }
-  showToast(`${payload.label} exported`);
+  showToast(t('exportedLabel', { label: payload.label }));
 });
 
 elements.downloadTextButton.addEventListener('click', () => {
   downloadBlob(new Blob([state.text], { type: 'text/plain;charset=utf-8' }), `${state.fileName}-chromatype.txt`);
-  showToast('Text file downloaded');
+  showToast(t('textDownloaded'));
 });
 
 elements.copyButton.addEventListener('click', async () => {
   await copyToClipboard(state.text);
-  showToast('Copied to clipboard');
+  showToast(t('copied'));
+});
+
+elements.languageButton.addEventListener('click', () => {
+  applyLanguage(state.language === 'en' ? 'zh-CN' : 'en');
 });
 
 elements.themeButton.addEventListener('click', () => {
@@ -462,8 +666,9 @@ window.addEventListener('paste', (event) => {
   const file = Array.from(event.clipboardData?.files || []).find((item) => item.type.startsWith('image/'));
   if (file) {
     loadFile(file);
-    showToast('Pasted image loaded');
+    showToast(t('pastedImage'));
   }
 });
 
+applyLanguage(state.language);
 createSampleImage();
