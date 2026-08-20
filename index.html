@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f2f0e8" />
+    <title>Chromatype — Image to colored text</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=2" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Chromatype home">
+          <span class="brand-mark" aria-hidden="true"><span>C</span></span>
+          <span>CHROMATYPE</span>
+        </a>
+        <p class="topbar-note">Image → colored character study</p>
+        <div class="topbar-actions">
+          <button class="icon-button" id="themeButton" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42M7.06 16.94l-1.42 1.42"/><circle cx="12" cy="12" r="4"/></svg>
+          </button>
+          <button class="button button-dark" id="exportButton" type="button">
+            Export
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="controls" aria-label="Conversion controls">
+          <div class="controls-intro">
+            <p class="eyebrow">01 / SOURCE</p>
+            <h1>Turn pixels<br />into type.</h1>
+            <p class="intro-copy">Drop in an image. Each sample becomes a character, colored from the original pixel.</p>
+          </div>
+
+          <label class="drop-zone" id="dropZone" for="fileInput">
+            <input id="fileInput" type="file" accept="image/*" hidden />
+            <span class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4 4 4M5 14v5h14v-5"/></svg>
+            </span>
+            <span class="drop-title">Drop an image here</span>
+            <span class="drop-caption">or click to browse · JPG, PNG, WEBP</span>
+          </label>
+
+          <section class="control-section" aria-labelledby="densityTitle">
+            <div class="section-heading">
+              <p class="eyebrow" id="densityTitle">02 / DENSITY</p>
+              <output id="columnsValue" for="columnsRange">92 columns</output>
+            </div>
+            <input class="range" id="columnsRange" type="range" min="28" max="180" value="92" step="1" />
+            <div class="range-labels"><span>COARSE</span><span>FINE</span></div>
+          </section>
+
+          <section class="control-section" aria-labelledby="charactersTitle">
+            <p class="eyebrow" id="charactersTitle">03 / CHARACTERS</p>
+            <div class="segmented" id="characterPresets" role="group" aria-label="Character set">
+              <button class="segment active" type="button" data-chars="@%#*+=-:. " aria-pressed="true">Classic</button>
+              <button class="segment" type="button" data-chars="█▓▒░ " aria-pressed="false">Blocks</button>
+              <button class="segment" type="button" data-chars="01 " aria-pressed="false">Binary</button>
+              <button class="segment" type="button" data-chars="■▣□▫· " aria-pressed="false">Tofu</button>
+            </div>
+            <label class="field-label" for="customChars">Custom ramp <span>dark → light</span></label>
+            <input class="text-input" id="customChars" type="text" value="@%#*+=-:. " maxlength="32" spellcheck="false" />
+            <div class="brightness-key" aria-label="Character brightness ramp">
+              <span>DARK</span>
+              <code id="brightnessRamp">@ % # * + = - : . ·</code>
+              <span>LIGHT</span>
+            </div>
+          </section>
+
+          <section class="control-section" aria-labelledby="tuningTitle">
+            <p class="eyebrow" id="tuningTitle">04 / TUNING</p>
+            <label class="slider-label" for="contrastRange"><span>Contrast</span><output id="contrastValue">100%</output></label>
+            <input class="range compact" id="contrastRange" type="range" min="50" max="180" value="100" />
+            <label class="slider-label" for="saturationRange"><span>Saturation</span><output id="saturationValue">100%</output></label>
+            <input class="range compact" id="saturationRange" type="range" min="0" max="180" value="100" />
+            <label class="check-row" for="invertCheck">
+              <span>Invert character weight</span>
+              <input id="invertCheck" type="checkbox" />
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+          </section>
+        </aside>
+
+        <section class="preview-panel" aria-label="Character art preview">
+          <div class="preview-toolbar">
+            <div class="preview-title-wrap">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span class="preview-title">LIVE OUTPUT</span>
+              <span class="preview-meta" id="previewMeta">92 × 48 · COLOR</span>
+            </div>
+            <div class="view-switch" role="group" aria-label="Preview mode">
+              <button class="view-button active" type="button" data-view="text" aria-pressed="true">TEXT</button>
+              <button class="view-button" type="button" data-view="source" aria-pressed="false">SOURCE</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="asciiCanvas" aria-label="Colored character rendering of the selected image"></canvas>
+            <canvas id="sourceCanvas" class="hidden" aria-label="Source image preview"></canvas>
+            <div class="drop-overlay" id="dropOverlay">RELEASE TO RENDER</div>
+          </div>
+
+          <div class="preview-footer">
+            <div class="image-info">
+              <span class="thumb"><canvas id="thumbCanvas"></canvas></span>
+              <span><strong id="fileName">COLOR STUDY</strong><small id="fileDetails">GENERATED SAMPLE · READY</small></span>
+            </div>
+            <div class="footer-actions">
+              <button class="text-button" id="copyButton" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="1"/><path d="M16 8V5H5v11h3"/></svg>
+                Copy text
+              </button>
+              <button class="text-button" id="downloadTextButton" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+                .TXT
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="export-dialog" id="exportDialog" aria-labelledby="exportTitle">
+      <form method="dialog" class="dialog-shell">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">EXPORT STUDY</p>
+            <h2 id="exportTitle">Choose a target.</h2>
+          </div>
+          <button class="dialog-close" value="cancel" aria-label="Close export dialog" type="submit">×</button>
+        </div>
+
+        <div class="export-fields">
+          <label class="export-field" for="exportFormat">
+            <span>Format</span>
+            <select id="exportFormat">
+              <option value="png">PNG image</option>
+              <option value="text">Plain text</option>
+              <option value="tmp">Unity TextMeshPro markup</option>
+              <option value="labapi">SCP:SL LabAPI hint C#</option>
+              <option value="exiled">SCP:SL EXILED hint C#</option>
+            </select>
+          </label>
+          <label class="export-field color-field" for="paletteRange">
+            <span>Color palette <output id="paletteValue">27 colors</output></span>
+            <input class="range compact" id="paletteRange" type="range" min="2" max="5" value="3" step="1" />
+          </label>
+          <label class="export-field size-field" for="tmpSizeRange">
+            <span>TMP size <output id="tmpSizeValue">35%</output></span>
+            <input class="range compact" id="tmpSizeRange" type="range" min="10" max="80" value="35" step="1" />
+          </label>
+          <label class="export-field duration-field" for="hintDuration">
+            <span>Hint duration</span>
+            <div class="duration-input"><input id="hintDuration" type="number" min="1" max="120" value="8" /><span>SEC</span></div>
+          </label>
+        </div>
+
+        <p class="export-description" id="exportDescription">A lossless image of the colored character canvas.</p>
+        <label class="preview-label" for="exportPreview">OUTPUT PREVIEW <span id="exportSize">PNG · CURRENT CANVAS</span></label>
+        <textarea id="exportPreview" readonly spellcheck="false" aria-label="Export output preview"></textarea>
+
+        <div class="dialog-actions">
+          <button class="button dialog-copy" id="copyExportButton" type="button">Copy output</button>
+          <button class="button button-dark" id="downloadExportButton" type="button">Download</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+    <script src="app.js?v=2"></script>
+  </body>
+</html>
