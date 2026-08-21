@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=3" />
+    <link rel="stylesheet" href="styles.css?v=5" />
   </head>
   <body>
     <div class="app-shell">
@@ -59,18 +59,19 @@
           <section class="control-section" aria-labelledby="charactersTitle">
             <p class="eyebrow" id="charactersTitle" data-i18n="charactersSection">03 / CHARACTERS</p>
             <div class="segmented" id="characterPresets" role="group" aria-label="Character set" data-i18n-aria-label="characterSet">
-              <button class="segment active" type="button" data-chars="@%#*+=-:. " aria-pressed="true" data-i18n="classic">Classic</button>
-              <button class="segment" type="button" data-chars="█▓▒░ " aria-pressed="false" data-i18n="blocks">Blocks</button>
-              <button class="segment" type="button" data-chars="01 " aria-pressed="false" data-i18n="binary">Binary</button>
-              <button class="segment" type="button" data-chars="■▣□▫· " aria-pressed="false" data-i18n="tofu">Tofu</button>
+              <button class="segment active" type="button" data-mode="ascii" data-chars=" .:-=+*#%@" aria-pressed="true" data-i18n="classic">Classic</button>
+              <button class="segment" type="button" data-mode="ascii" data-chars=" ░▒▓█" aria-pressed="false" data-i18n="blocks">Blocks</button>
+              <button class="segment" type="button" data-mode="ascii" data-chars=" 01" aria-pressed="false" data-i18n="binary">Binary</button>
+              <button class="segment" type="button" data-mode="tofu" data-chars="■" aria-pressed="false" data-i18n="tofu">Tofu</button>
             </div>
             <label class="field-label" for="customChars"><span data-i18n="customRamp">Custom ramp</span> <span data-i18n="darkToLight">dark → light</span></label>
-            <input class="text-input" id="customChars" type="text" value="@%#*+=-:. " maxlength="32" spellcheck="false" />
+            <input class="text-input" id="customChars" type="text" value=" .:-=+*#%@" maxlength="32" spellcheck="false" />
             <div class="brightness-key" aria-label="Character brightness ramp" data-i18n-aria-label="brightnessRampLabel">
               <span data-i18n="dark">DARK</span>
-              <code id="brightnessRamp">@ % # * + = - : . ·</code>
+              <code id="brightnessRamp">· . : - = + * # % @</code>
               <span data-i18n="light">LIGHT</span>
             </div>
+            <p class="mode-note hidden" id="modeNote" data-i18n="tofuExactNote">Tofu uses nearest-neighbor scaling and one exact-color square per sampled pixel.</p>
           </section>
 
           <section class="control-section" aria-labelledby="tuningTitle">
@@ -173,6 +174,6 @@
     </dialog>
 
     <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
-    <script src="app.js?v=3"></script>
+    <script src="app.js?v=5"></script>
   </body>
 </html>

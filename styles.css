@@ -177,6 +177,8 @@ h1 { margin: 0; font-size: clamp(34px, 3vw, 46px); line-height: .98; letter-spac
 .text-input:focus { border-color: var(--accent); }
 .brightness-key { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; margin-top: 8px; color: var(--muted); font: 400 8px/1 "DM Mono", monospace; letter-spacing: .08em; }
 .brightness-key code { overflow: hidden; color: var(--ink); font: 400 9px/1 "DM Mono", monospace; text-align: center; white-space: nowrap; text-overflow: ellipsis; letter-spacing: 0; }
+.mode-note { margin: 10px 0 0; color: var(--accent); font-size: 9px; line-height: 1.5; }
+.range:disabled, .text-input:disabled, .check-row input:disabled + .switch { opacity: .35; cursor: not-allowed; }
 
 .slider-label { margin-top: 16px; font-size: 10px; }
 .check-row { position: relative; margin-top: 13px; font-size: 10px; cursor: pointer; }

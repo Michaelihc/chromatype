@@ -11,6 +11,7 @@ const elements = {
   invertCheck: document.getElementById('invertCheck'),
   customChars: document.getElementById('customChars'),
   brightnessRamp: document.getElementById('brightnessRamp'),
+  modeNote: document.getElementById('modeNote'),
   characterPresets: document.getElementById('characterPresets'),
   asciiCanvas: document.getElementById('asciiCanvas'),
   sourceCanvas: document.getElementById('sourceCanvas'),
@@ -47,6 +48,7 @@ const state = {
   columns: 0,
   exportPayload: null,
   isSample: true,
+  mode: 'ascii',
   language: localStorage.getItem('chromatype-language') || (navigator.language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en'),
   dragDepth: 0,
 };
@@ -77,6 +79,7 @@ const translations = {
     tofu: 'Tofu',
     customRamp: 'Custom ramp',
     darkToLight: 'dark → light',
+    tofuExactNote: 'Tofu uses nearest-neighbor scaling and one exact-color square per sampled pixel.',
     brightnessRampLabel: 'Character brightness ramp',
     dark: 'DARK',
     light: 'LIGHT',
@@ -156,6 +159,7 @@ const translations = {
     tofu: '豆腐块',
     customRamp: '自定义字符梯度',
     darkToLight: '暗 → 亮',
+    tofuExactNote: '豆腐块模式使用最近邻缩放，每个采样像素对应一个保留原色的实心方块。',
     brightnessRampLabel: '字符亮度梯度',
     dark: '暗',
     light: '亮',
@@ -346,17 +350,19 @@ function renderThumbnail() {
 
 function renderAscii() {
   const columns = Number(elements.columnsRange.value);
-  const chars = elements.customChars.value || '@%#*+=-:. ';
-  const charAspect = 0.54;
+  const isTofu = state.mode === 'tofu';
+  const chars = isTofu ? '■' : (elements.customChars.value || ' .:-=+*#%@');
+  const charAspect = isTofu ? 1 : 0.54;
   const rows = Math.max(1, Math.min(300, Math.round(columns * (state.image.naturalHeight / state.image.naturalWidth) * charAspect)));
   const cellWidth = 10;
-  const cellHeight = 18;
+  const cellHeight = isTofu ? 10 : 18;
   const contrast = Number(elements.contrastRange.value);
   const saturation = Number(elements.saturationRange.value);
 
   sampleCanvas.width = columns;
   sampleCanvas.height = rows;
   sampleContext.clearRect(0, 0, columns, rows);
+  sampleContext.imageSmoothingEnabled = !isTofu;
   sampleContext.drawImage(state.image, 0, 0, columns, rows);
   const pixels = sampleContext.getImageData(0, 0, columns, rows).data;
 
@@ -375,17 +381,28 @@ function renderAscii() {
     const cellRow = [];
     for (let x = 0; x < columns; x += 1) {
       const index = (y * columns + x) * 4;
-      const alpha = pixels[index + 3] / 255;
-      const [r, g, b] = adjustColor(pixels[index], pixels[index + 1], pixels[index + 2], contrast, saturation);
+      const alphaByte = pixels[index + 3];
+      const alpha = alphaByte / 255;
+      const sourceColor = [pixels[index], pixels[index + 1], pixels[index + 2]];
+      const [r, g, b] = isTofu ? sourceColor : adjustColor(...sourceColor, contrast, saturation);
       const luminance = ((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255) * alpha;
-      let charIndex = Math.round(luminance * (chars.length - 1));
-      if (elements.invertCheck.checked) charIndex = chars.length - 1 - charIndex;
-      const character = chars[clamp(charIndex, 0, chars.length - 1)] || ' ';
+      let character = '■';
+      if (isTofu) {
+        if (alphaByte === 0) character = ' ';
+      } else {
+        let charIndex = Math.round(luminance * (chars.length - 1));
+        if (elements.invertCheck.checked) charIndex = chars.length - 1 - charIndex;
+        character = chars[clamp(charIndex, 0, chars.length - 1)] || ' ';
+      }
       textRow += character;
-      cellRow.push({ character, r: Math.round(r), g: Math.round(g), b: Math.round(b) });
+      cellRow.push({ character, r: Math.round(r), g: Math.round(g), b: Math.round(b), a: alphaByte });
       if (character !== ' ') {
-        asciiContext.fillStyle = `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
-        asciiContext.fillText(character, x * cellWidth + cellWidth / 2, y * cellHeight);
+        asciiContext.fillStyle = `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${alpha})`;
+        if (isTofu) {
+          asciiContext.fillRect(x * cellWidth, y * cellHeight, cellWidth, cellHeight);
+        } else {
+          asciiContext.fillText(character, x * cellWidth + cellWidth / 2, y * cellHeight);
+        }
       }
     }
     textRows.push(textRow);
@@ -401,6 +418,15 @@ function renderAscii() {
   elements.contrastValue.value = `${contrast}%`;
   elements.saturationValue.value = `${saturation}%`;
   elements.brightnessRamp.textContent = Array.from(chars).map((character) => character === ' ' ? '·' : character).join(' ');
+}
+
+function updateModeControls() {
+  const isTofu = state.mode === 'tofu';
+  elements.contrastRange.disabled = isTofu;
+  elements.saturationRange.disabled = isTofu;
+  elements.invertCheck.disabled = isTofu;
+  elements.customChars.disabled = isTofu;
+  elements.modeNote.classList.toggle('hidden', !isTofu);
 }
 
 function loadFile(file) {
@@ -483,16 +509,18 @@ function quantizeComponent(value, steps) {
 function buildTmpMarkup() {
   const steps = Number(elements.paletteRange.value);
   const size = Number(elements.tmpSizeRange.value);
+  const isTofu = state.mode === 'tofu';
   const markupRows = state.cells.map((row) => {
     const runs = [];
     let runColor = '';
     let runText = '';
 
     row.forEach((cell) => {
-      const r = quantizeComponent(cell.r, steps);
-      const g = quantizeComponent(cell.g, steps);
-      const b = quantizeComponent(cell.b, steps);
-      const color = `${componentToHex(r)}${componentToHex(g)}${componentToHex(b)}`;
+      const r = isTofu ? cell.r : quantizeComponent(cell.r, steps);
+      const g = isTofu ? cell.g : quantizeComponent(cell.g, steps);
+      const b = isTofu ? cell.b : quantizeComponent(cell.b, steps);
+      const alpha = isTofu && cell.a < 255 ? componentToHex(cell.a) : '';
+      const color = `${componentToHex(r)}${componentToHex(g)}${componentToHex(b)}${alpha}`;
       const character = escapeTmp(cell.character);
       if (color !== runColor && runText) {
         runs.push(`<color=#${runColor}>${runText}</color>`);
@@ -506,7 +534,9 @@ function buildTmpMarkup() {
     return runs.join('');
   });
 
-  return `<align=center><size=${size}%><line-height=55%><mspace=0.55em>\n${markupRows.join('\n')}\n</mspace></line-height></size></align>`;
+  const lineHeight = isTofu ? 100 : 55;
+  const spacing = isTofu ? '1em' : '0.55em';
+  return `<align=center><size=${size}%><line-height=${lineHeight}%><mspace=${spacing}>\n${markupRows.join('\n')}\n</mspace></line-height></size></align>`;
 }
 
 function buildHintCode(framework) {
@@ -520,9 +550,11 @@ function buildHintCode(framework) {
 function updateExportPreview() {
   const format = elements.exportFormat.value;
   const steps = Number(elements.paletteRange.value);
+  const isRichText = ['tmp', 'labapi', 'exiled'].includes(format);
   elements.paletteValue.value = t('colors', { count: steps ** 3 });
   elements.tmpSizeValue.value = `${elements.tmpSizeRange.value}%`;
-  document.querySelectorAll('.color-field, .size-field').forEach((field) => field.classList.toggle('hidden', !['tmp', 'labapi', 'exiled'].includes(format)));
+  document.querySelector('.color-field').classList.toggle('hidden', !isRichText || state.mode === 'tofu');
+  document.querySelector('.size-field').classList.toggle('hidden', !isRichText);
   document.querySelector('.duration-field').classList.toggle('hidden', !['labapi', 'exiled'].includes(format));
 
   const descriptions = {
@@ -590,8 +622,10 @@ elements.contrastRange.addEventListener('input', renderAscii);
 elements.saturationRange.addEventListener('input', renderAscii);
 elements.invertCheck.addEventListener('change', renderAscii);
 elements.customChars.addEventListener('input', () => {
+  state.mode = 'ascii';
+  updateModeControls();
   document.querySelectorAll('.segment').forEach((button) => {
-    const active = button.dataset.chars === elements.customChars.value;
+    const active = button.dataset.mode === 'ascii' && button.dataset.chars === elements.customChars.value;
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   });
@@ -601,7 +635,9 @@ elements.customChars.addEventListener('input', () => {
 elements.characterPresets.addEventListener('click', (event) => {
   const button = event.target.closest('.segment');
   if (!button) return;
+  state.mode = button.dataset.mode || 'ascii';
   elements.customChars.value = button.dataset.chars;
+  updateModeControls();
   document.querySelectorAll('.segment').forEach((item) => {
     const active = item === button;
     item.classList.toggle('active', active);
@@ -670,5 +706,6 @@ window.addEventListener('paste', (event) => {
   }
 });
 
+updateModeControls();
 applyLanguage(state.language);
 createSampleImage();
